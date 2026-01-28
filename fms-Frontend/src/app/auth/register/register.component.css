@@ -1,0 +1,71 @@
+/* Floating animation */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.floating-icon {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Password strength colors */
+.strength-weak {
+  background-color: #ef4444; /* red-500 */
+}
+
+.strength-fair {
+  background-color: #f59e0b; /* amber-500 */
+}
+
+.strength-good {
+  background-color: #3b82f6; /* blue-500 */
+}
+
+.strength-strong {
+  background-color: #10b981; /* emerald-500 */
+}
+
+/* Smooth transitions */
+input, button, a {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Focus styles */
+:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #1f2937;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #4b5563;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}

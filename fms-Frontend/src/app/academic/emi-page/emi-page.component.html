@@ -1,0 +1,448 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>EMI Management</h1>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Loading fee structures...</p>
+  </div>
+
+  <!-- Fee Structures Table for EMI Generation -->
+  <div *ngIf="!loading" class="table-container">
+    <div *ngIf="feeStructures.length === 0" class="empty-state">
+      <i class="fas fa-receipt"></i>
+      <h3>No Fee Structures Found</h3>
+      <p>No fee structures available for EMI generation.</p>
+    </div>
+
+    <table *ngIf="feeStructures.length > 0" class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Class</th>
+          <th>Total Fee</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let feeStructure of feeStructures">
+          <td>
+            <div class="fee-name">
+              {{ feeStructure.name }}
+              <span *ngIf="feeStructure.isLocked" class="lock-badge" title="Locked">
+                <i class="fas fa-lock"></i>
+              </span>
+            </div>
+          </td>
+          <td>{{ feeStructure.class?.name || 'Unknown Class' }}</td>
+          <td class="total-fee">{{ formatCurrency(feeStructure.totalFee) }}</td>
+          <td>
+            <span class="status-badge" [class.active]="feeStructure.isActive" [class.inactive]="!feeStructure.isActive">
+              {{ feeStructure.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-sm btn-success" 
+                      (click)="openEMIModal(feeStructure)"
+                      title="Generate EMI">
+                <i class="fas fa-calculator"></i>
+              </button>
+              <button class="btn btn-sm btn-primary" 
+                      (click)="viewEMISchedules(feeStructure)"
+                      title="View EMI Schedules">
+                <i class="fas fa-list-alt"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- EMI Generation Modal -->
+<div *ngIf="showEMIModal" class="modal-overlay" (click)="closeEMIModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Generate EMI Schedule</h2>
+      <button class="btn-close" (click)="closeEMIModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Fee Structure</label>
+        <div class="fee-info">
+          <strong>{{ selectedFeeStructure?.name }}</strong>
+          <span>{{ formatCurrency(selectedFeeStructure?.totalFee || 0) }}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="studentId">Student *</label>
+        <select id="studentId" name="studentId" [(ngModel)]="emiFormData.studentId" required>
+          <option value="">Select a student</option>
+          <option *ngFor="let student of students" [value]="student.id">
+            {{ student.firstName }} {{ student.lastName }} ({{ student.studentId }})
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="academicYearId">Academic Year *</label>
+        <select id="academicYearId" name="academicYearId" [(ngModel)]="emiFormData.academicYearId" required>
+          <option value="">Select academic year</option>
+          <option *ngFor="let year of academicYears" [value]="year.id">
+            {{ year.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="emiPlan">EMI Plan *</label>
+        <select id="emiPlan" name="emiPlan" [(ngModel)]="emiFormData.emiPlan" required>
+          <option [value]="emiPlanOptions.THREE_MONTHS">3 Months</option>
+          <option [value]="emiPlanOptions.SIX_MONTHS">6 Months</option>
+          <option [value]="emiPlanOptions.NINE_MONTHS">9 Months</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="assignmentDate">Assignment Date *</label>
+        <input type="date" id="assignmentDate" name="assignmentDate" 
+               [(ngModel)]="emiFormData.assignmentDate" required>
+      </div>
+
+      <div class="emi-preview">
+        <h4>EMI Preview</h4>
+        <div class="preview-item">
+          <span>Total Amount:</span>
+          <span>{{ formatCurrency(selectedFeeStructure?.totalFee || 0) }}</span>
+        </div>
+        <div class="preview-item">
+          <span>Installments:</span>
+          <span>{{ getEMIPlanDisplay(emiFormData.emiPlan) }}</span>
+        </div>
+        <div class="preview-item">
+          <span>Amount per Installment:</span>
+          <span>{{ formatCurrency((selectedFeeStructure?.totalFee || 0) / getInstallmentCount()) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeEMIModal()">Cancel</button>
+      <button type="button" class="btn btn-success" (click)="generateEMI()" [disabled]="emiLoading">
+        <i class="fas fa-spinner fa-spin" *ngIf="emiLoading"></i>
+        Generate EMI
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- EMI Schedules Modal -->
+<div *ngIf="showEMISchedulesModal" class="modal-overlay modal-large" (click)="closeEMISchedulesModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>EMI Schedules - {{ selectedFeeStructure?.name }}</h2>
+      <button class="btn-close" (click)="closeEMISchedulesModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="filterAcademicYear">Filter by Academic Year</label>
+        <select id="filterAcademicYear" name="filterAcademicYear" 
+                [(ngModel)]="selectedAcademicYear" 
+                (change)="loadClassEMISchedules()">
+          <option value="">Select academic year</option>
+          <option *ngFor="let year of academicYears" [value]="year.id">
+            {{ year.name }}
+          </option>
+        </select>
+      </div>
+
+      <div *ngIf="emiLoading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p>Loading EMI schedules...</p>
+      </div>
+
+      <div *ngIf="!emiLoading && emiSchedules.length === 0" class="empty-state">
+        <i class="fas fa-calculator"></i>
+        <h3>No EMI Schedules Found</h3>
+        <p>No EMI schedules found for this fee structure in the selected academic year.</p>
+      </div>
+
+      <div *ngIf="!emiLoading && emiSchedules.length > 0" class="emi-schedules-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Installment</th>
+              <th>Amount</th>
+              <th>Paid</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let schedule of emiSchedules">
+              <td>{{ getStudentName(schedule.student.id) }}</td>
+              <td>{{ schedule.installmentNumber }}</td>
+              <td>{{ formatCurrency(+schedule.installmentAmount) }}</td>
+              <td>{{ formatCurrency(+schedule.paidAmount) }}</td>
+              <td>{{ formatDate(schedule.dueDate) }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusColorClass(schedule.status)">
+                  {{ getEMIStatusDisplay(schedule.status) }}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-primary" 
+                        (click)="openPaymentModal(schedule)"
+                        title="Make Payment">
+                  <i class="fas fa-money-bill"></i>
+                </button>
+                <button class="btn btn-sm btn-warning" 
+                        (click)="openLateFeeModal(schedule)"
+                        title="Manage Late Fees">
+                  <i class="fas fa-clock"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeEMISchedulesModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div *ngIf="showPaymentModal" class="modal-overlay" (click)="closePaymentModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Make Payment</h2>
+      <button class="btn-close" (click)="closePaymentModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="payment-info">
+        <div class="info-row">
+          <span>Student:</span>
+          <span>{{ getStudentName(selectedEMISchedule?.student?.id || '') }}</span>
+        </div>
+        <div class="info-row">
+          <span>Installment:</span>
+          <span>{{ selectedEMISchedule?.installmentNumber }}</span>
+        </div>
+        <div class="info-row">
+          <span>Installment Amount:</span>
+          <span>{{ formatCurrency(+(selectedEMISchedule?.installmentAmount || '0')) }}</span>
+        </div>
+        <div class="info-row">
+          <span>Current Paid:</span>
+          <span>{{ formatCurrency(+(selectedEMISchedule?.paidAmount || '0')) }}</span>
+        </div>
+        <div class="info-row">
+          <span>Remaining Amount:</span>
+          <span>{{ formatCurrency(+(selectedEMISchedule?.installmentAmount || '0') - +(selectedEMISchedule?.paidAmount || '0')) }}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="amountPaid">Payment Amount *</label>
+        <input type="number" id="amountPaid" name="amountPaid" 
+               [(ngModel)]="paymentFormData.amountPaid" 
+               min="0" 
+               max="{{ +(selectedEMISchedule?.installmentAmount || '0') - +(selectedEMISchedule?.paidAmount || '0') }}" 
+               step="0.01" required>
+        <small *ngIf="paymentFormData.amountPaid > (+(selectedEMISchedule?.installmentAmount || '0') - +(selectedEMISchedule?.paidAmount || '0'))" 
+               class="error-message">
+          Payment amount cannot exceed remaining balance
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="paymentMode">Payment Mode *</label>
+        <select id="paymentMode" name="paymentMode" [(ngModel)]="paymentFormData.paymentMode" required>
+          <option [value]="paymentModeOptions.CASH">Cash</option>
+          <option [value]="paymentModeOptions.CARD">Card</option>
+          <option [value]="paymentModeOptions.BANK_TRANSFER">Bank Transfer</option>
+          <option [value]="paymentModeOptions.UPI">UPI</option>
+        </select>
+      </div>
+
+      <div class="balance-info">
+        <div class="balance-row">
+          <span>Remaining Balance:</span>
+          <span>{{ formatCurrency(+(selectedEMISchedule?.installmentAmount || '0') - (+(selectedEMISchedule?.paidAmount || '0') + paymentFormData.amountPaid)) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closePaymentModal()">Cancel</button>
+      <button type="button" class="btn btn-success" 
+              (click)="makePayment()" 
+              [disabled]="emiLoading || !isPaymentAmountValid()">
+        <i class="fas fa-spinner fa-spin" *ngIf="emiLoading"></i>
+        Make Payment
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Late Fee Modal -->
+<div *ngIf="showLateFeeModal" class="modal-overlay" (click)="closeLateFeeModal()">
+  <div class="modal-content late-fee-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Manage Late Fees</h2>
+      <button class="btn-close" (click)="closeLateFeeModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- EMI Schedule Info -->
+      <div class="emi-info-section">
+        <h3>EMI Schedule Details</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Student:</label>
+            <span>{{ getStudentName(selectedEMISchedule?.student?.id || '') }}</span>
+          </div>
+          <div class="info-item">
+            <label>Installment:</label>
+            <span>{{ selectedEMISchedule?.installmentNumber }}</span>
+          </div>
+          <div class="info-item">
+            <label>Installment Amount:</label>
+            <span>{{ formatCurrency(+(selectedEMISchedule?.installmentAmount || '0')) }}</span>
+          </div>
+          <div class="info-item">
+            <label>Due Date:</label>
+            <span>{{ formatDate(selectedEMISchedule?.dueDate || '') }}</span>
+          </div>
+          <div class="info-item">
+            <label>Status:</label>
+            <span class="status-badge" [ngClass]="getStatusColorClass(selectedEMISchedule?.status || emiStatusOptions.PENDING)">
+              {{ getEMIStatusDisplay(selectedEMISchedule?.status || emiStatusOptions.PENDING) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overdue Status -->
+      <div class="overdue-section" *ngIf="overdueStatus">
+        <h3>Overdue Status</h3>
+        <div class="status-info">
+          <span class="status-badge" [ngClass]="overdueStatus.isOverdue ? 'status-overdue' : 'status-current'">
+            {{ overdueStatus.isOverdue ? 'Overdue' : 'Current' }}
+          </span>
+          <span *ngIf="overdueStatus.isOverdue" class="days-overdue">
+            {{ overdueStatus.daysOverdue }} days overdue
+          </span>
+        </div>
+      </div>
+
+      <!-- Apply Late Fee Section -->
+      <div class="apply-fee-section">
+        <h3>Apply Late Fee</h3>
+        <div class="fee-buttons">
+          <button (click)="toggleApplyFlatFee()" class="btn btn-primary">
+            {{ showApplyFlatFee ? 'Hide' : 'Apply Flat Fee' }}
+          </button>
+          <button (click)="toggleApplyPercentageFee()" class="btn btn-secondary">
+            {{ showApplyPercentageFee ? 'Hide' : 'Apply Percentage Fee' }}
+          </button>
+        </div>
+
+        <!-- Flat Fee Form -->
+        <div *ngIf="showApplyFlatFee" class="fee-form">
+          <div class="form-group">
+            <label for="flatFeeAmount">Flat Amount:</label>
+            <input type="number" id="flatFeeAmount" [(ngModel)]="flatFeeAmount" 
+                   placeholder="Enter flat fee amount" min="0" step="0.01" class="form-control" />
+          </div>
+          <button (click)="applyFlatLateFee()" class="btn btn-success" [disabled]="emiLoading">
+            <i class="fas fa-spinner fa-spin" *ngIf="emiLoading"></i>
+            Apply Flat Fee
+          </button>
+        </div>
+
+        <!-- Percentage Fee Form -->
+        <div *ngIf="showApplyPercentageFee" class="fee-form">
+          <div class="form-group">
+            <label for="percentageFee">Percentage (%):</label>
+            <input type="number" id="percentageFee" [(ngModel)]="percentageFee" 
+                   placeholder="Enter percentage (0-100)" min="0" max="100" step="0.01" class="form-control" />
+          </div>
+          <button (click)="applyPercentageLateFee()" class="btn btn-success" [disabled]="emiLoading">
+            <i class="fas fa-spinner fa-spin" *ngIf="emiLoading"></i>
+            Apply Percentage Fee
+          </button>
+        </div>
+      </div>
+
+      <!-- Unpaid Late Fees -->
+      <div class="late-fees-section">
+        <h3>Unpaid Late Fees</h3>
+        <div *ngIf="lateFees.length === 0" class="no-fees">
+          No unpaid late fees found for this EMI schedule.
+        </div>
+        <div *ngIf="lateFees.length > 0" class="fees-list">
+          <div class="fee-item" *ngFor="let fee of lateFees">
+            <div class="fee-details">
+              <span class="fee-type">{{ getLateFeeTypeDisplay(fee.lateFeeType) }}</span>
+              <span class="fee-amount">{{ formatCurrency(fee.calculatedLateFee) }}</span>
+              <span class="fee-date">{{ formatDate(fee.appliedDate) }}</span>
+              <span class="status-badge" [ngClass]="getStatusColorClassForLateFee(fee.isPaid)">
+                {{ getPaymentStatusDisplay(fee.isPaid) }}
+              </span>
+            </div>
+            <button *ngIf="!fee.isPaid" (click)="markLateFeeAsPaid(fee.id)" 
+                    class="btn btn-sm btn-success" [disabled]="emiLoading">
+              Mark Paid
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Payable -->
+      <div class="total-section" *ngIf="totalPayable">
+        <h3>Total Payable Amount</h3>
+        <div class="total-breakdown">
+          <div class="total-item">
+            <label>Original Amount:</label>
+            <span>{{ formatCurrency(totalPayable.originalAmount || totalPayable.baseAmount) }}</span>
+          </div>
+          <div class="total-item">
+            <label>Late Fees:</label>
+            <span>{{ formatCurrency(totalPayable.lateFees || totalPayable.lateFeeAmount) }}</span>
+          </div>
+          <div class="total-item total">
+            <label>Total Payable:</label>
+            <span>{{ formatCurrency(totalPayable.totalPayable || totalPayable.totalAmount) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeLateFeeModal()">Close</button>
+    </div>
+  </div>
+</div>

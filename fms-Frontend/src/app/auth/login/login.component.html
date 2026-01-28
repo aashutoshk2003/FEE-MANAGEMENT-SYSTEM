@@ -1,0 +1,128 @@
+<div class="min-h-screen flex items-center justify-center bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4">
+  <div class="w-full max-w-md">
+    <!-- Header with logo/brand -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 bg-linear-to-r from-indigo-500 to-purple-600 rounded-2xl shadow-lg mb-4 floating-icon">
+        <i class="fas fa-tasks text-white text-2xl"></i>
+      </div>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Welcome Back</h1>
+      <p class="text-gray-600 dark:text-gray-400 mt-2">Sign in to your account to continue</p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-8">
+      <form (ngSubmit)="submit()" [formGroup]="form" class="space-y-6">
+        
+        <!-- Email Field -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <i class="fas fa-envelope mr-2 text-indigo-500"></i>
+            Email Address
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-user text-gray-400"></i>
+            </div>
+            <input 
+              type="email" 
+              formControlName="email" 
+              class="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
+                     transition duration-200"
+              placeholder="you@example.com"
+              [class.border-red-300]="form.get('email')?.invalid && form.get('email')?.touched"
+            />
+          </div>
+          <div *ngIf="form.get('email')?.invalid && form.get('email')?.touched" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            Please enter a valid email address
+          </div>
+          <div *ngIf="form.get('email')?.errors?.['server']" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            {{ form.get('email')?.errors?.['server'] }}
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <i class="fas fa-lock mr-2 text-indigo-500"></i>
+            Password
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-key text-gray-400"></i>
+            </div>
+            <input 
+              [type]="showPassword ? 'text' : 'password'" 
+              formControlName="password" 
+              class="w-full pl-10 pr-10 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
+                     transition duration-200"
+              placeholder="••••••••"
+              [class.border-red-300]="form.get('password')?.invalid && form.get('password')?.touched"
+            />
+            <button 
+              type="button"
+              (click)="togglePasswordVisibility()"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none"
+            >
+              <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+          </div>
+          <div *ngIf="form.get('password')?.invalid && form.get('password')?.touched" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            <span *ngIf="form.get('password')?.errors?.['required']">Password is required</span>
+            <span *ngIf="form.get('password')?.errors?.['strongPassword']">{{ form.get('password')?.errors?.['strongPassword'] }}</span>
+          </div>
+          <div *ngIf="form.get('password')?.errors?.['server']" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            {{ form.get('password')?.errors?.['server'] }}
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          type="submit" 
+          [disabled]="loading || form.invalid"
+          class="w-full py-3 px-4 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 
+                 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 
+                 transition-all duration-200 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed 
+                 disabled:transform-none disabled:shadow"
+        >
+          <div class="flex items-center justify-center">
+            <i class="fas fa-sign-in-alt mr-2"></i>
+            {{ loading ? 'Signing in...' : 'Sign In' }}
+            <i *ngIf="loading" class="fas fa-spinner fa-spin ml-2"></i>
+          </div>
+        </button>
+
+
+      </form>
+
+      <!-- Register Link -->
+      <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700 text-center">
+        <p class="text-gray-600 dark:text-gray-400">
+          Don't have an account?
+          <a routerLink="/auth/register" class="ml-2 font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 
+            hover:dark:text-indigo-300 transition duration-200">
+            <i class="fas fa-user-plus mr-1"></i>
+            Create account
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-8 text-center">
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        By signing in, you agree to our
+        <a href="#" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Terms</a>
+        and
+        <a href="#" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Privacy Policy</a>
+      </p>
+    </div>
+  </div>
+</div>

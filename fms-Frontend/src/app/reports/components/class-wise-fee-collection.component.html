@@ -1,0 +1,107 @@
+<div class="report-container">
+  <div class="report-header">
+    <div class="report-title-section">
+      <h2 class="report-title">Class-Wise Fee Collection Report</h2>
+      <p class="report-description">View fee collection summary by class</p>
+    </div>
+    <div class="report-actions">
+      <button class="btn btn-outline-primary" (click)="toggleFilters()">
+        <i class="fas fa-filter"></i> Filters
+      </button>
+      <button class="btn btn-primary" (click)="exportReport()">
+        <i class="fas fa-download"></i> Export
+      </button>
+    </div>
+  </div>
+
+  <div class="filter-section" [class.show]="showFilters">
+    <div class="filter-form">
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fromDate">From Date</label>
+            <input type="date" id="fromDate" formControlName="fromDate" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="toDate">To Date</label>
+            <input type="date" id="toDate" formControlName="toDate" class="form-control">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">Clear</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Error Message Display -->
+  <div *ngIf="errorMessage" class="error-message">
+    <div class="error-content">
+      <i class="fas fa-exclamation-triangle"></i>
+      <span>{{ errorMessage }}</span>
+      <button class="btn-close" (click)="errorMessage = ''">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="report-content">
+    <div *ngIf="loading" class="loading-spinner">
+      <div class="spinner-wrapper">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Loading report...</span>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && !hasLoadedOnce" class="initial-loading">
+      <div class="spinner-wrapper">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Initializing report...</span>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && hasLoadedOnce && reportData.length === 0" class="no-data">
+      <i class="fas fa-inbox"></i>
+      <p>No data available for the selected criteria</p>
+      <button class="btn btn-outline-primary mt-3" (click)="loadReport()">
+        <i class="fas fa-refresh"></i> Refresh
+      </button>
+    </div>
+
+    <!-- Error State Display -->
+    <div *ngIf="!loading && hasLoadedOnce && errorMessage && reportData.length === 0" class="error-state">
+      <i class="fas fa-exclamation-triangle"></i>
+      <p>{{ errorMessage }}</p>
+      <div class="error-actions">
+        <button class="btn btn-outline-primary mt-3" (click)="loadReport()">
+          <i class="fas fa-refresh"></i> Retry
+        </button>
+        <button class="btn btn-outline-secondary mt-3" (click)="clearFilters()">
+          <i class="fas fa-filter"></i> Clear Filters
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && hasLoadedOnce && reportData.length > 0" class="data-table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Academic Year</th>
+            <th>Total Students</th>
+            <th>Total Expected Fee</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of reportData">
+            <td>{{ item.className }}</td>
+            <td>{{ item.academicYear }}</td>
+            <td>{{ item.totalStudents }}</td>
+            <td>{{ item.totalExpectedFee | currency }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

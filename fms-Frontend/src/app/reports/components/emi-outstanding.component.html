@@ -1,0 +1,115 @@
+<div class="report-container">
+  <div class="report-header">
+    <div class="report-title-section">
+      <h2 class="report-title">EMI Outstanding Report</h2>
+      <p class="report-description">View outstanding EMI payments and schedules</p>
+    </div>
+    <div class="report-actions">
+      <button class="btn btn-outline-primary" (click)="toggleFilters()">
+        <i class="fas fa-filter"></i> Filters
+      </button>
+      <button class="btn btn-primary" (click)="exportReport()">
+        <i class="fas fa-download"></i> Export
+      </button>
+    </div>
+  </div>
+
+  <div class="filter-section" [class.show]="showFilters">
+    <div class="filter-form">
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fromDate">From Date</label>
+            <input type="date" id="fromDate" formControlName="fromDate" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="toDate">To Date</label>
+            <input type="date" id="toDate" formControlName="toDate" class="form-control">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">Clear</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Error Message Display -->
+  <div *ngIf="errorMessage" class="error-message">
+    <div class="error-content">
+      <i class="fas fa-exclamation-triangle"></i>
+      <span>{{ errorMessage }}</span>
+      <button class="btn-close" (click)="errorMessage = ''">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="report-content">
+    <div *ngIf="loading" class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <span>Loading report...</span>
+    </div>
+
+    <div *ngIf="!loading && hasLoadedOnce && reportData.length === 0" class="no-data">
+      <i class="fas fa-inbox"></i>
+      <p>No data available for the selected criteria</p>
+      <div class="error-actions">
+        <button class="btn btn-outline-primary mt-3" (click)="loadReport()">
+          <i class="fas fa-refresh"></i> Retry
+        </button>
+        <button class="btn btn-outline-secondary mt-3" (click)="clearFilters()">
+          <i class="fas fa-filter"></i> Clear Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Error State Display -->
+    <div *ngIf="!loading && hasLoadedOnce && errorMessage && reportData.length === 0" class="error-state">
+      <i class="fas fa-exclamation-triangle"></i>
+      <p>{{ errorMessage }}</p>
+      <div class="error-actions">
+        <button class="btn btn-outline-primary mt-3" (click)="loadReport()">
+          <i class="fas fa-refresh"></i> Retry
+        </button>
+        <button class="btn btn-outline-secondary mt-3" (click)="clearFilters()">
+          <i class="fas fa-filter"></i> Clear Filters
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && reportData.length > 0" class="emi-summary">
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="card-icon">
+            <i class="fas fa-money-bill-wave"></i>
+          </div>
+          <div class="card-content">
+            <h3>Total Outstanding</h3>
+            <p class="card-value">{{ getTotalOutstanding() | currency }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="data-table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Student Name</th>
+              <th>Outstanding Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of reportData">
+              <td>{{ item.studentId }}</td>
+              <td>{{ item.studentName }}</td>
+              <td class="outstanding-amount">{{ item.outstandingAmount | currency }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

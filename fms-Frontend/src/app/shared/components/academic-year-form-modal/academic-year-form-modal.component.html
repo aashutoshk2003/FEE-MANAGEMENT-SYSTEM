@@ -1,0 +1,128 @@
+<div 
+  *ngIf="isOpen"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-9999 p-4 modal-backdrop"
+  (click)="onBackdropClick($event)"
+>
+  <!-- Modal Content -->
+  <div 
+    class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg transform transition-all duration-300 modal-content"
+    [class]="isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header -->
+    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-linear-to-r from-indigo-500 to-purple-500 flex items-center justify-center">
+          <i class="fas fa-{{isEditMode ? 'edit' : 'plus'}} text-white text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">
+            {{isEditMode ? 'Edit Academic Year' : 'Create New Academic Year'}}
+          </h3>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+            {{isEditMode ? 'Update academic year information' : 'Add a new academic year to the system'}}
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Body -->
+    <div class="p-6">
+      <div class="space-y-6">
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-calendar-alt text-indigo-500"></i>
+            Academic Year Name <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-font text-gray-400"></i>
+            </div>
+            <input 
+              [(ngModel)]="formData.name"
+              placeholder="e.g., 2024-2025"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
+                     transition-all duration-200">
+          </div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            Format: YYYY-YYYY (e.g., 2024-2025)
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+              <i class="fas fa-play-circle text-indigo-500"></i>
+              Start Date <span class="text-red-500 ml-1">*</span>
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-calendar text-gray-400"></i>
+              </div>
+              <input 
+                type="date"
+                [value]="safeFormatDateForInput(formData.startDate)"
+                (input)="updateStartDate($event)"
+                class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                       text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                       focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
+                       transition-all duration-200">
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+              <i class="fas fa-stop-circle text-indigo-500"></i>
+              End Date <span class="text-red-500 ml-1">*</span>
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-calendar text-gray-400"></i>
+              </div>
+              <input 
+                type="date"
+                [value]="safeFormatDateForInput(formData.endDate)"
+                (input)="updateEndDate($event)"
+                class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                       text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                       focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
+                       transition-all duration-200">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900/50 rounded-b-2xl flex flex-col sm:flex-row justify-end gap-3">
+      <button
+        type="button"
+        (click)="onClose()"
+        [disabled]="isLoading"
+        class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 
+               text-gray-800 dark:text-gray-200 rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 active:translate-y-0
+               transition-all duration-300 font-semibold flex items-center justify-center gap-2
+               disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none"
+      >
+        <i class="fas fa-times"></i>
+        <span>Cancel</span>
+      </button>
+      <button
+        type="button"
+        (click)="onSave()"
+        [disabled]="isLoading"
+        class="px-6 py-3 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 
+               text-white rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 active:translate-y-0
+               transition-all duration-300 font-semibold flex items-center justify-center gap-2
+               disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none
+               focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+      >
+        <i *ngIf="isLoading" class="fas fa-spinner fa-spin"></i>
+        <i *ngIf="!isLoading" class="fas fa-{{isEditMode ? 'save' : 'plus-circle'}}"></i>
+        <span>{{isEditMode ? 'Update Academic Year' : 'Create Academic Year'}}</span>
+      </button>
+    </div>
+  </div>
+</div>

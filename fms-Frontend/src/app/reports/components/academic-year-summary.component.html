@@ -1,0 +1,71 @@
+<div class="report-container">
+  <div class="report-header">
+    <div class="report-title-section">
+      <h2 class="report-title">Academic Year Summary Report</h2>
+      <p class="report-description">View comprehensive summary by academic year</p>
+    </div>
+    <div class="report-actions">
+      <button class="btn btn-outline-primary" (click)="toggleFilters()">
+        <i class="fas fa-filter"></i> Filters
+      </button>
+      <button class="btn btn-primary" (click)="exportReport()">
+        <i class="fas fa-download"></i> Export
+      </button>
+    </div>
+  </div>
+
+  <div class="filter-section" [class.show]="showFilters">
+    <div class="filter-form">
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fromDate">From Date</label>
+            <input type="date" id="fromDate" formControlName="fromDate" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="toDate">To Date</label>
+            <input type="date" id="toDate" formControlName="toDate" class="form-control">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">Clear</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="report-content">
+    <div *ngIf="loading" class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <span>Loading report...</span>
+    </div>
+
+    <div *ngIf="!loading && reportData.length === 0" class="no-data">
+      <i class="fas fa-inbox"></i>
+      <p>No data available for the selected criteria</p>
+    </div>
+
+    <div *ngIf="!loading && reportData.length > 0" class="summary-cards">
+      <div class="summary-card" *ngFor="let item of reportData">
+        <div class="card-header">
+          <h3>{{ item.academicYear }}</h3>
+        </div>
+        <div class="card-stats">
+          <div class="stat">
+            <span class="stat-label">Total Students</span>
+            <span class="stat-value">{{ item.totalStudents }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Total Fee Expected</span>
+            <span class="stat-value">{{ item.totalFeeExpected | currency }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Fee Collected</span>
+            <span class="stat-value">{{ item.totalFeeCollected | currency }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

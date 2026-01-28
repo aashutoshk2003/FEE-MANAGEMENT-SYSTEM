@@ -1,0 +1,7 @@
+<ng-container *ngIf="showLayout">
+  <app-sidebar></app-sidebar>
+</ng-container>
+
+<ng-container *ngIf="!showLayout">
+  <router-outlet></router-outlet>
+</ng-container>

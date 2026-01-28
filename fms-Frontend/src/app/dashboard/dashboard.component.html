@@ -1,0 +1,147 @@
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+  <!-- Total Students -->
+  <div class="p-6 rounded-2xl shadow-lg bg-linear-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border border-gray-100 dark:border-gray-700">
+    <div class="flex items-start justify-between mb-4">
+      <div class="p-3 rounded-xl bg-blue-100 dark:bg-blue-900/30">
+        <i class="fas fa-user-graduate text-blue-600 dark:text-blue-400 text-lg"></i>
+      </div>
+      <div class="px-2 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-medium">
+        <i class="fas fa-arrow-up mr-1"></i>
+        Active
+      </div>
+    </div>
+    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Total Students</h3>
+    <p class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ stats().totalStudents || '0' }}</p>
+    <div class="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div class="h-full bg-blue-500 rounded-full" [style.width.%]="100"></div>
+    </div>
+  </div>
+
+  <!-- Total Classes -->
+  <div class="p-6 rounded-2xl shadow-lg bg-linear-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border border-gray-100 dark:border-gray-700">
+    <div class="flex items-start justify-between mb-4">
+      <div class="p-3 rounded-xl bg-purple-100 dark:bg-purple-900/30">
+        <i class="fas fa-chalkboard text-purple-600 dark:text-purple-400 text-lg"></i>
+      </div>
+      <div class="px-2 py-1 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300 text-xs font-medium">
+        <i class="fas fa-door-open mr-1"></i>
+        Active
+      </div>
+    </div>
+    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Total Classes</h3>
+    <p class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ stats().totalClasses || '0' }}</p>
+    <div class="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div class="h-full bg-purple-500 rounded-full" [style.width.%]="100"></div>
+    </div>
+  </div>
+
+  <!-- Total Fee Collected -->
+  <div class="p-6 rounded-2xl shadow-lg bg-linear-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border border-gray-100 dark:border-gray-700">
+    <div class="flex items-start justify-between mb-4">
+      <div class="p-3 rounded-xl bg-green-100 dark:bg-green-900/30">
+        <i class="fas fa-money-check-alt text-green-600 dark:text-green-400 text-lg"></i>
+      </div>
+      <div class="px-2 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-medium">
+        <i class="fas fa-arrow-up mr-1"></i>
+        Collected
+      </div>
+    </div>
+    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Total Fee Collected</h3>
+    <p class="text-3xl font-bold text-gray-900 dark:text-white mb-2">${{ stats().totalFeeCollected.toLocaleString() || '0' }}</p>
+    <div class="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div class="h-full bg-green-500 rounded-full" [style.width.%]="100"></div>
+    </div>
+  </div>
+
+  <!-- Pending Fees -->
+  <div class="p-6 rounded-2xl shadow-lg bg-linear-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border border-gray-100 dark:border-gray-700">
+    <div class="flex items-start justify-between mb-4">
+      <div class="p-3 rounded-xl bg-amber-100 dark:bg-amber-900/30">
+        <i class="fas fa-exclamation-triangle text-amber-600 dark:text-amber-400 text-lg"></i>
+      </div>
+      <div class="px-2 py-1 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs font-medium">
+        <i class="fas fa-clock mr-1"></i>
+        Pending
+      </div>
+    </div>
+    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Pending Fees</h3>
+    <p class="text-3xl font-bold text-gray-900 dark:text-white mb-2">${{ stats().pendingFees.toLocaleString() || '0' }}</p>
+    <div class="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div class="h-full bg-amber-500 rounded-full" [style.width.%]="100"></div>
+    </div>
+  </div>
+
+  <!-- Today's Payments -->
+  <div class="p-6 rounded-2xl shadow-lg bg-linear-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border border-gray-100 dark:border-gray-700">
+    <div class="flex items-start justify-between mb-4">
+      <div class="p-3 rounded-xl bg-indigo-100 dark:bg-indigo-900/30">
+        <i class="fas fa-calendar-day text-indigo-600 dark:text-indigo-400 text-lg"></i>
+      </div>
+      <div class="px-2 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 text-xs font-medium">
+        <i class="fas fa-sun mr-1"></i>
+        Today
+      </div>
+    </div>
+    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Today's Payments</h3>
+    <p class="text-3xl font-bold text-gray-900 dark:text-white mb-2">${{ stats().todayPayments.toLocaleString() || '0' }}</p>
+    <div class="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div class="h-full bg-indigo-500 rounded-full" [style.width.%]="stats().totalFeeCollected ? (stats().todayPayments / stats().totalFeeCollected * 100) : 0"></div>
+    </div>
+  </div>
+
+  <!-- Monthly Revenue -->
+  <div class="p-6 rounded-2xl shadow-lg bg-linear-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border border-gray-100 dark:border-gray-700">
+    <div class="flex items-start justify-between mb-4">
+      <div class="p-3 rounded-xl bg-teal-100 dark:bg-teal-900/30">
+        <i class="fas fa-chart-line text-teal-600 dark:text-teal-400 text-lg"></i>
+      </div>
+      <div class="px-2 py-1 rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-800 dark:text-teal-300 text-xs font-medium">
+        <i class="fas fa-calendar-alt mr-1"></i>
+        This Month
+      </div>
+    </div>
+    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Monthly Revenue</h3>
+    <p class="text-3xl font-bold text-gray-900 dark:text-white mb-2">${{ stats().monthlyRevenue.toLocaleString() || '0' }}</p>
+    <div class="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div class="h-full bg-teal-500 rounded-full" [style.width.%]="stats().totalFeeCollected ? (stats().monthlyRevenue / stats().totalFeeCollected * 100) : 0"></div>
+    </div>
+  </div>
+
+  <!-- Late Fee Collection -->
+  <div class="p-6 rounded-2xl shadow-lg bg-linear-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border border-gray-100 dark:border-gray-700">
+    <div class="flex items-start justify-between mb-4">
+      <div class="p-3 rounded-xl bg-orange-100 dark:bg-orange-900/30">
+        <i class="fas fa-hourglass-end text-orange-600 dark:text-orange-400 text-lg"></i>
+      </div>
+      <div class="px-2 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 text-xs font-medium">
+        <i class="fas fa-exclamation mr-1"></i>
+        Late
+      </div>
+    </div>
+    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Late Fee Collection</h3>
+    <p class="text-3xl font-bold text-gray-900 dark:text-white mb-2">${{ stats().lateFeeCollection.toLocaleString() || '0' }}</p>
+    <div class="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div class="h-full bg-orange-500 rounded-full" [style.width.%]="stats().totalFeeCollected ? (stats().lateFeeCollection / stats().totalFeeCollected * 100) : 0"></div>
+    </div>
+  </div>
+
+  <!-- EMI Outstanding -->
+  <div class="p-6 rounded-2xl shadow-lg bg-linear-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border border-gray-100 dark:border-gray-700">
+    <div class="flex items-start justify-between mb-4">
+      <div class="p-3 rounded-xl bg-pink-100 dark:bg-pink-900/30">
+        <i class="fas fa-credit-card text-pink-600 dark:text-pink-400 text-lg"></i>
+      </div>
+      <div class="px-2 py-1 rounded-full bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300 text-xs font-medium">
+        <i class="fas fa-coins mr-1"></i>
+        Outstanding
+      </div>
+    </div>
+    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">EMI Outstanding</h3>
+    <p class="text-3xl font-bold text-gray-900 dark:text-white mb-2">${{ stats().emiOutstanding.toLocaleString() || '0' }}</p>
+    <div class="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div class="h-full bg-pink-500 rounded-full" [style.width.%]="stats().totalFeeCollected ? (stats().emiOutstanding / stats().totalFeeCollected * 100) : 0"></div>
+    </div>
+  </div>
+
+</div>

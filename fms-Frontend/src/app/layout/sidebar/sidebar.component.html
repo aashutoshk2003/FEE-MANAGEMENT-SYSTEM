@@ -1,0 +1,251 @@
+<!-- Main Container -->
+<div class="flex h-screen bg-gray-50 dark:bg-gray-900">
+  <!-- Fixed Sidebar -->
+  <aside class="w-64 h-full bg-white dark:bg-gray-800 shadow-xl border-r border-gray-200 dark:border-gray-700 flex flex-col fixed left-0 top-0 bottom-0 z-40">
+    <!-- Logo Header -->
+    <div class="py-4 px-6 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-linear-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+          <i class="fas fa-rocket text-white text-lg"></i>
+        </div>
+        <span class="text-lg font-bold text-gray-800 dark:text-white">
+          EMS
+        </span>
+      </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="flex-1 px-3 space-y-1 py-4 overflow-y-auto">
+      <!-- Dashboard -->
+      <a 
+        routerLink="/dashboard"
+        routerLinkActive="bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="sidebar-menu-item flex items-center gap-4 px-4 py-3 rounded-xl cursor-pointer
+               text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
+               hover:bg-indigo-50 dark:hover:bg-gray-700"
+               id="dashboard-menu-item">
+        <i class="fas fa-home text-lg w-6 text-center"></i>
+        <span class="font-medium">Dashboard</span>
+      </a>
+
+      
+      <!-- Academic Years -->
+      <a 
+        routerLink="/academic-years"
+        routerLinkActive="bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md"
+        class="sidebar-menu-item flex items-center gap-4 px-4 py-3 rounded-xl cursor-pointer
+               text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
+               hover:bg-indigo-50 dark:hover:bg-gray-700"
+               id="academic-years-menu-item">
+        <i class="fas fa-graduation-cap text-lg w-6 text-center"></i>
+        <span class="font-medium">Academic Years</span>
+      </a>
+
+      <!-- Classes -->
+      <a 
+        routerLink="/classes"
+        routerLinkActive="bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md"
+        class="sidebar-menu-item flex items-center gap-4 px-4 py-3 rounded-xl cursor-pointer
+               text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
+               hover:bg-indigo-50 dark:hover:bg-gray-700"
+        id="classes-menu-item">
+        <i class="fas fa-chalkboard text-lg w-6 text-center"></i>
+        <span class="font-medium">Classes</span>
+      </a>
+
+      <!-- Students -->
+      <a 
+        routerLink="/students"
+        routerLinkActive="bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md"
+        class="sidebar-menu-item flex items-center gap-4 px-4 py-3 rounded-xl cursor-pointer
+               text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
+               hover:bg-indigo-50 dark:hover:bg-gray-700"
+        id="students-menu-item">
+        <i class="fas fa-user-graduate text-lg w-6 text-center"></i>
+        <span class="font-medium">Students</span>
+      </a>
+
+      <!-- Student Class Mappings -->
+      <a 
+        routerLink="/student-class-mappings"
+        routerLinkActive="bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md"
+        class="sidebar-menu-item flex items-center gap-4 px-4 py-3 rounded-xl cursor-pointer
+               text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
+               hover:bg-indigo-50 dark:hover:bg-gray-700"
+        id="student-class-mappings-menu-item">
+        <i class="fas fa-users-cog text-lg w-6 text-center"></i>
+        <span class="font-medium">Student-Class Mappings</span>
+      </a>
+
+      <!-- Fee Structures -->
+      <a 
+        routerLink="/fee-structures"
+        routerLinkActive="bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md"
+        class="sidebar-menu-item flex items-center gap-4 px-4 py-3 rounded-xl cursor-pointer
+               text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
+               hover:bg-indigo-50 dark:hover:bg-gray-700"
+        id="fee-structures-menu-item">
+        <i class="fas fa-receipt text-lg w-6 text-center"></i>
+        <span class="font-medium">Fee Structures</span>
+      </a>
+
+      <!-- EMI Management -->
+      <a 
+        routerLink="/emi"
+        routerLinkActive="bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md"
+        class="sidebar-menu-item flex items-center gap-4 px-4 py-3 rounded-xl cursor-pointer
+               text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
+               hover:bg-indigo-50 dark:hover:bg-gray-700"
+        id="emi-menu-item">
+        <i class="fas fa-calculator text-lg w-6 text-center"></i>
+        <span class="font-medium">EMI Management</span>
+      </a>
+
+      <!-- Payments -->
+      <a 
+        routerLink="/payments"
+        routerLinkActive="bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md"
+        class="sidebar-menu-item flex items-center gap-4 px-4 py-3 rounded-xl cursor-pointer
+               text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
+               hover:bg-indigo-50 dark:hover:bg-gray-700"
+        id="payments-menu-item">
+        <i class="fas fa-money-bill-wave text-lg w-6 text-center"></i>
+        <span class="font-medium">Payments</span>
+      </a>
+
+      <!-- Reports Section -->
+      <div class="reports-section">
+        <div class="sidebar-menu-header flex items-center gap-4 px-4 py-3 rounded-xl cursor-pointer
+                     text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
+                     hover:bg-indigo-50 dark:hover:bg-gray-700"
+             (click)="toggleReportsMenu()">
+          <i class="fas fa-chart-bar text-lg w-6 text-center"></i>
+          <span class="font-medium">Reports</span>
+          <i class="fas fa-chevron-down text-sm transition-transform" 
+             [class.rotate-180]="showReportsMenu"></i>
+        </div>
+        
+        <div class="reports-submenu" [class.show]="showReportsMenu">
+          <a 
+            routerLink="/reports/student-wise-fee-status"
+            routerLinkActive="bg-indigo-100 dark:bg-gray-700 text-indigo-600 dark:text-indigo-400"
+            class="submenu-item flex items-center gap-3 px-4 py-2 rounded-lg cursor-pointer
+                   text-gray-600 dark:text-gray-400 hover:bg-indigo-50 dark:hover:bg-gray-700">
+            <i class="fas fa-user-graduate text-sm w-4 text-center"></i>
+            <span class="text-sm">Student-Wise Fee Status</span>
+          </a>
+          
+          <a 
+            routerLink="/reports/class-wise-fee-collection"
+            routerLinkActive="bg-indigo-100 dark:bg-gray-700 text-indigo-600 dark:text-indigo-400"
+            class="submenu-item flex items-center gap-3 px-4 py-2 rounded-lg cursor-pointer
+                   text-gray-600 dark:text-gray-400 hover:bg-indigo-50 dark:hover:bg-gray-700">
+            <i class="fas fa-chalkboard text-sm w-4 text-center"></i>
+            <span class="text-sm">Class-Wise Fee Collection</span>
+          </a>
+          
+          <a 
+            routerLink="/reports/academic-year-summary"
+            routerLinkActive="bg-indigo-100 dark:bg-gray-700 text-indigo-600 dark:text-indigo-400"
+            class="submenu-item flex items-center gap-3 px-4 py-2 rounded-lg cursor-pointer
+                   text-gray-600 dark:text-gray-400 hover:bg-indigo-50 dark:hover:bg-gray-700">
+            <i class="fas fa-calendar-alt text-sm w-4 text-center"></i>
+            <span class="text-sm">Academic Year Summary</span>
+          </a>
+          
+          <a 
+            routerLink="/reports/paid-vs-pending"
+            routerLinkActive="bg-indigo-100 dark:bg-gray-700 text-indigo-600 dark:text-indigo-400"
+            class="submenu-item flex items-center gap-3 px-4 py-2 rounded-lg cursor-pointer
+                   text-gray-600 dark:text-gray-400 hover:bg-indigo-50 dark:hover:bg-gray-700">
+            <i class="fas fa-balance-scale text-sm w-4 text-center"></i>
+            <span class="text-sm">Paid vs Pending</span>
+          </a>
+          
+          <a 
+            routerLink="/reports/late-fee-collection"
+            routerLinkActive="bg-indigo-100 dark:bg-gray-700 text-indigo-600 dark:text-indigo-400"
+            class="submenu-item flex items-center gap-3 px-4 py-2 rounded-lg cursor-pointer
+                   text-gray-600 dark:text-gray-400 hover:bg-indigo-50 dark:hover:bg-gray-700">
+            <i class="fas fa-clock text-sm w-4 text-center"></i>
+            <span class="text-sm">Late Fee Collection</span>
+          </a>
+          
+          <a 
+            routerLink="/reports/emi-outstanding"
+            routerLinkActive="bg-indigo-100 dark:bg-gray-700 text-indigo-600 dark:text-indigo-400"
+            class="submenu-item flex items-center gap-3 px-4 py-2 rounded-lg cursor-pointer
+                   text-gray-600 dark:text-gray-400 hover:bg-indigo-50 dark:hover:bg-gray-700">
+            <i class="fas fa-money-bill-wave text-sm w-4 text-center"></i>
+            <span class="text-sm">EMI Outstanding</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Auth Submenu -->
+        <div class="auth-submenu mt-1">
+          <a 
+            routerLink="/auth/register"
+            routerLinkActive="bg-indigo-100 dark:bg-gray-700 text-indigo-600 dark:text-indigo-400"
+            class="submenu-item flex items-center gap-3 px-4 py-2 rounded-lg cursor-pointer
+                   text-gray-600 dark:text-gray-400 hover:bg-indigo-50 dark:hover:bg-gray-700">
+            <i class="fas fa-user-plus text-sm w-4 text-center"></i>
+            <span class="text-sm">Register</span>
+          </a>
+        </div>
+    </nav>
+
+    <!-- Profile Section -->
+    <div class="border-t border-gray-200 dark:border-gray-700 p-4 space-y-3">
+      <!-- Profile Info -->
+      <div class="flex items-center gap-3 px-2 py-2">
+        <div class="w-10 h-10 rounded-full overflow-hidden bg-linear-to-r from-indigo-500 to-purple-600 
+                    flex items-center justify-center text-white shadow-lg">
+          <img *ngIf="currentUser?.avatarUrl" [src]="currentUser?.avatarUrl" alt="Avatar" class="w-full h-full object-cover" />
+          <i *ngIf="!currentUser?.avatarUrl" class="fas fa-user"></i>
+        </div>
+        
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-gray-800 dark:text-white truncate">
+            {{ currentUser?.displayName || currentUser?.fullName || currentUser?.name || 'User' }}
+          </p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 truncate">
+            {{ currentUser?.email || 'user@example.com' }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Logout Button -->
+      <button (click)="logout()" 
+              class="w-full flex items-center justify-center gap-2 px-4 py-2 
+                     bg-red-600 hover:bg-red-700 text-white rounded-lg 
+                     transition duration-200 font-medium shadow-md">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 flex flex-col ml-64">
+    <!-- Top Header -->
+    <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+      <div class="flex items-center justify-between">
+        <!-- Page Title -->
+        <h2 class="text-xl font-semibold text-gray-800 dark:text-white">
+          {{ pageTitle }}
+        </h2>
+
+        <!-- Right Side Actions -->
+        <div class="flex items-center space-x-4">
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="flex-1 overflow-auto p-6">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

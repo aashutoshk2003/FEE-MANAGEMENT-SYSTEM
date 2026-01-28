@@ -1,0 +1,238 @@
+<div 
+  *ngIf="isOpen"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-9999 p-4 modal-backdrop"
+  (click)="onBackdropClick($event)"
+>
+  <!-- Modal Content -->
+  <div 
+    class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl transform transition-all duration-300 modal-content max-h-[90vh] overflow-y-auto"
+    [class]="isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header -->
+    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-linear-to-r from-blue-500 to-indigo-500 flex items-center justify-center">
+          <i class="fas fa-{{isEditMode ? 'edit' : 'user-plus'}} text-white text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">
+            {{isEditMode ? 'Edit Student' : 'Create New Student'}}
+          </h3>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+            {{isEditMode ? 'Update student information' : 'Add a new student to the system'}}
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Body -->
+    <div class="p-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- First Name -->
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-user text-blue-500"></i>
+            First Name <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-user text-gray-400"></i>
+            </div>
+            <input 
+              [(ngModel)]="formData.firstName"
+              placeholder="e.g., John"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200">
+          </div>
+        </div>
+
+        <!-- Last Name -->
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-user text-blue-500"></i>
+            Last Name <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-user text-gray-400"></i>
+            </div>
+            <input 
+              [(ngModel)]="formData.lastName"
+              placeholder="e.g., Doe"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200">
+          </div>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-calendar text-blue-500"></i>
+            Date of Birth <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-birthday-cake text-gray-400"></i>
+            </div>
+            <input 
+              type="date"
+              [value]="formatDateForInput(formData.dateOfBirth)"
+              (change)="onDateChange($event)"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200">
+          </div>
+        </div>
+
+        <!-- Gender -->
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-venus-mars text-blue-500"></i>
+            Gender <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-transgender text-gray-400"></i>
+            </div>
+            <select 
+              [(ngModel)]="formData.gender"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200 appearance-none">
+              <option *ngFor="let gender of genders" [value]="gender">
+                {{gender}}
+              </option>
+            </select>
+            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+              <i class="fas fa-chevron-down text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guardian Name -->
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-user-shield text-blue-500"></i>
+            Guardian Name <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-user-tie text-gray-400"></i>
+            </div>
+            <input 
+              [(ngModel)]="formData.guardianName"
+              placeholder="e.g., Jane Doe"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200">
+          </div>
+        </div>
+
+        <!-- Guardian Phone -->
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-phone text-blue-500"></i>
+            Guardian Phone <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-mobile-alt text-gray-400"></i>
+            </div>
+            <input 
+              [(ngModel)]="formData.guardianPhone"
+              placeholder="e.g., +1234567890"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200">
+          </div>
+        </div>
+
+        <!-- Guardian Email -->
+        <div class="space-y-3 md:col-span-2">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-envelope text-blue-500"></i>
+            Guardian Email <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-at text-gray-400"></i>
+            </div>
+            <input 
+              type="email"
+              [(ngModel)]="formData.guardianEmail"
+              placeholder="e.g., jane.doe@example.com"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200">
+          </div>
+        </div>
+
+        <!-- Status (only in edit mode) -->
+        <div class="space-y-3 md:col-span-2" *ngIf="isEditMode">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-toggle-on text-blue-500"></i>
+            Status <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-user-check text-gray-400"></i>
+            </div>
+            <select 
+              [(ngModel)]="formData.status"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200 appearance-none">
+              <option *ngFor="let status of statusOptions" [value]="status">
+                {{status}}
+              </option>
+            </select>
+            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+              <i class="fas fa-chevron-down text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900/50 rounded-b-2xl flex flex-col sm:flex-row justify-end gap-3">
+      <button
+        type="button"
+        (click)="onClose()"
+        [disabled]="isLoading"
+        class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 
+               text-gray-800 dark:text-gray-200 rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 active:translate-y-0
+               transition-all duration-300 font-semibold flex items-center justify-center gap-2
+               disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none"
+      >
+        <i class="fas fa-times"></i>
+        <span>Cancel</span>
+      </button>
+      <button
+        type="button"
+        (click)="onSave()"
+        [disabled]="isLoading"
+        class="px-6 py-3 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 
+               text-white rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 active:translate-y-0
+               transition-all duration-300 font-semibold flex items-center justify-center gap-2
+               disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none
+               focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+      >
+        <i *ngIf="isLoading" class="fas fa-spinner fa-spin"></i>
+        <i *ngIf="!isLoading" class="fas fa-{{isEditMode ? 'save' : 'user-plus'}}"></i>
+        <span>{{isEditMode ? 'Update Student' : 'Create Student'}}</span>
+      </button>
+    </div>
+  </div>
+</div>

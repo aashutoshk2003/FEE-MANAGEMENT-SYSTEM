@@ -1,0 +1,306 @@
+<div class="min-h-screen flex items-center justify-center bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4">
+  <div class="w-full max-w-md">
+    <!-- Header with logo/brand -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 bg-linear-to-r from-emerald-500 to-teal-600 rounded-2xl shadow-lg mb-4 floating-icon">
+        <i class="fas fa-user-plus text-white text-2xl"></i>
+      </div>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Create Account</h1>
+      <p class="text-gray-600 dark:text-gray-400 mt-2">Join us and start managing your education system efficiently</p>
+    </div>
+
+    <!-- Invitation Banner -->
+    <div *ngIf="loadingInvitation" class="mb-6 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+      <div class="flex items-center">
+        <i class="fas fa-spinner fa-spin text-blue-500 mr-3"></i>
+        <p class="text-blue-700 dark:text-blue-300">Loading invitation details...</p>
+      </div>
+    </div>
+
+    <div *ngIf="invitationDetails && !loadingInvitation" class="mb-6 bg-linear-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/30 dark:to-teal-900/30 border border-emerald-200 dark:border-emerald-800 rounded-xl p-4">
+      <div class="flex items-start">
+        <div class="shrink-0">
+          <i class="fas fa-envelope-open-text text-emerald-600 dark:text-emerald-400 text-xl"></i>
+        </div>
+        <div class="ml-3 flex-1">
+          <h3 class="text-sm font-semibold text-emerald-900 dark:text-emerald-200 mb-1">
+            You've been invited to collaborate!
+          </h3>
+          <p class="text-sm text-emerald-700 dark:text-emerald-300">
+            <strong>{{ invitationDetails.inviterName }}</strong> invited you to collaborate on 
+            <strong>"{{ invitationDetails.listTitle }}"</strong>
+            <span *ngIf="invitationDetails.listDescription">: {{ invitationDetails.listDescription }}</span>
+          </p>
+          <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-2">
+            Complete registration to join the list. Your email is pre-filled.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Registration Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-8">
+      <form (ngSubmit)="submit()" [formGroup]="form" class="space-y-6">
+        
+        <!-- Name Field -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <i class="fas fa-user-circle mr-2 text-emerald-500"></i>
+            Name
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-user text-gray-400"></i>
+            </div>
+            <input 
+              type="text"
+              formControlName="name"
+              class="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none
+                     transition duration-200"
+              placeholder="John Doe"
+              [class.border-red-300]="form.get('name')?.invalid && form.get('name')?.touched"
+            />
+          </div>
+          <div *ngIf="form.get('name')?.invalid && form.get('name')?.touched" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            Please enter your full name
+          </div>
+          <div *ngIf="form.get('name')?.errors?.['server']" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            {{ form.get('name')?.errors?.['server'] }}
+          </div>
+        </div>
+
+        <!-- Email Field -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <i class="fas fa-envelope mr-2 text-emerald-500"></i>
+            Email Address
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-at text-gray-400"></i>
+            </div>
+            <input 
+              type="email"
+              formControlName="email"
+              class="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none
+                     transition duration-200"
+              placeholder="you@example.com"
+              [class.border-red-300]="form.get('email')?.invalid && form.get('email')?.touched"
+            />
+          </div>
+          <div *ngIf="(form.get('email')?.invalid && form.get('email')?.touched) || form.get('email')?.errors?.['server']" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            <span *ngIf="form.get('email')?.errors?.['server']">{{ form.get('email')?.errors?.['server'] }}</span>
+            <span *ngIf="!form.get('email')?.errors?.['server']">
+              <span *ngIf="form.get('email')?.errors?.['required']">Email is required</span>
+              <span *ngIf="form.get('email')?.errors?.['invalidEmail']">Please enter a valid email address (e.g., user@example.com)</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <i class="fas fa-lock mr-2 text-emerald-500"></i>
+            Password
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-key text-gray-400"></i>
+            </div>
+            <input 
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              class="w-full pl-10 pr-10 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none
+                     transition duration-200"
+              placeholder="••••••••"
+              [class.border-red-300]="form.get('password')?.invalid && form.get('password')?.touched"
+            />
+            <button 
+              type="button"
+              (click)="togglePasswordVisibility()"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none"
+            >
+              <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+          </div>
+          <div *ngIf="form.get('password')?.invalid && form.get('password')?.touched" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            <span *ngIf="form.get('password')?.errors?.['required']">Password is required</span>
+            <span *ngIf="form.get('password')?.errors?.['strongPassword']">{{ form.get('password')?.errors?.['strongPassword'] }}</span>
+          </div>
+          <div *ngIf="form.get('password')?.errors?.['server']" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            {{ form.get('password')?.errors?.['server'] }}
+          </div>
+          
+          <!-- Password Requirements -->
+          <div class="mt-3 space-y-2">
+            <div class="text-xs text-gray-500 dark:text-gray-400">
+              <i class="fas fa-info-circle mr-1"></i>
+              Password must meet all requirements:
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center text-xs" 
+                   [class.text-emerald-600]="getPasswordRequirements().length"
+                   [class.text-gray-500]="!getPasswordRequirements().length">
+                <i [class]="getPasswordRequirements().length ? 'fas fa-check-circle' : 'fas fa-circle'" class="mr-2"></i>
+                At least 8 characters
+              </div>
+              <div class="flex items-center text-xs" 
+                   [class.text-emerald-600]="getPasswordRequirements().uppercase"
+                   [class.text-gray-500]="!getPasswordRequirements().uppercase">
+                <i [class]="getPasswordRequirements().uppercase ? 'fas fa-check-circle' : 'fas fa-circle'" class="mr-2"></i>
+                One uppercase letter (A-Z)
+              </div>
+              <div class="flex items-center text-xs" 
+                   [class.text-emerald-600]="getPasswordRequirements().lowercase"
+                   [class.text-gray-500]="!getPasswordRequirements().lowercase">
+                <i [class]="getPasswordRequirements().lowercase ? 'fas fa-check-circle' : 'fas fa-circle'" class="mr-2"></i>
+                One lowercase letter (a-z)
+              </div>
+              <div class="flex items-center text-xs" 
+                   [class.text-emerald-600]="getPasswordRequirements().number"
+                   [class.text-gray-500]="!getPasswordRequirements().number">
+                <i [class]="getPasswordRequirements().number ? 'fas fa-check-circle' : 'fas fa-circle'" class="mr-2"></i>
+                One number (0-9)
+              </div>
+              <div class="flex items-center text-xs" 
+                   [class.text-emerald-600]="getPasswordRequirements().special"
+                   [class.text-gray-500]="!getPasswordRequirements().special">
+                <i [class]="getPasswordRequirements().special ? 'fas fa-check-circle' : 'fas fa-circle'" class="mr-2"></i>
+                One special character (@$!%*?&)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirm Password Field -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <i class="fas fa-lock mr-2 text-emerald-500"></i>
+            Confirm Password
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-key text-gray-400"></i>
+            </div>
+            <input 
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              class="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none
+                     transition duration-200"
+              placeholder="••••••••"
+              [class.border-red-300]="form.get('confirmPassword')?.invalid && form.get('confirmPassword')?.touched"
+            />
+          </div>
+          <div *ngIf="form.get('confirmPassword')?.invalid && form.get('confirmPassword')?.touched" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            <span *ngIf="form.get('confirmPassword')?.errors?.['required']">Please confirm your password</span>
+            <span *ngIf="form.hasError('passwordMismatch')">Passwords do not match</span>
+          </div>
+          <div *ngIf="form.get('confirmPassword')?.errors?.['server']" class="mt-2 text-sm text-red-600 dark:text-red-400">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            {{ form.get('confirmPassword')?.errors?.['server'] }}
+          </div>
+        </div>
+
+        <!-- Role Field (Optional) -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <i class="fas fa-user-tag mr-2 text-emerald-500"></i>
+            Role <span class="text-gray-500 font-normal">(Optional)</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-user-tag text-gray-400"></i>
+            </div>
+            <select 
+              formControlName="role"
+              class="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl 
+                     text-gray-900 dark:text-white
+                     focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none
+                     transition duration-200 appearance-none"
+            >
+              <option value="STUDENT">Student</option>
+              <option value="ADMIN">Admin</option>
+              <option value="STAFF">Staff</option>
+            </select>
+            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+              <i class="fas fa-chevron-down text-gray-400"></i>
+            </div>
+          </div>
+          <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+            <i class="fas fa-info-circle mr-1"></i>
+            Select your role. Defaults to Student if not specified.
+          </div>
+        </div>
+
+        <!-- Terms and Conditions -->
+        <div class="flex items-start">
+          <div class="flex items-center h-5">
+            <input 
+              id="terms"
+              type="checkbox"
+              [checked]="acceptedTerms"
+              (change)="acceptedTerms = $event.target.checked"
+              class="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-gray-300 rounded"
+              [class.border-red-300]="!acceptedTerms && form.touched"
+            />
+          </div>
+          <div class="ml-3">
+            <label for="terms" class="text-sm text-gray-700 dark:text-gray-300">
+              I agree to the 
+              <a href="#" class="text-emerald-600 hover:text-emerald-500 dark:text-emerald-400">Terms of Service</a>
+              and 
+              <a href="#" class="text-emerald-600 hover:text-emerald-500 dark:text-emerald-400">Privacy Policy</a>
+            </label>
+            <div *ngIf="!acceptedTerms && form.touched" class="mt-1 text-xs text-red-600 dark:text-red-400">
+              <i class="fas fa-exclamation-circle mr-1"></i>
+              You must accept the terms and conditions
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          type="submit"
+          [disabled]="loading || form.invalid || !acceptedTerms"
+          class="w-full py-3 px-4 bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 
+                 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 
+                 transition-all duration-200 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed 
+                 disabled:transform-none disabled:shadow"
+        >
+          <div class="flex items-center justify-center">
+            <i class="fas fa-user-plus mr-2"></i>
+            {{ loading ? 'Creating Account...' : 'Create Account' }}
+            <i *ngIf="loading" class="fas fa-spinner fa-spin ml-2"></i>
+          </div>
+        </button>
+
+      </form>
+
+      <!-- Login Link -->
+      <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700 text-center">
+        <p class="text-gray-600 dark:text-gray-400">
+          Already have an account?
+          <a routerLink="/auth/login" class="ml-2 font-medium text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 
+            hover:dark:text-emerald-300 transition duration-200">
+            <i class="fas fa-sign-in-alt mr-1"></i>
+            Sign in here
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

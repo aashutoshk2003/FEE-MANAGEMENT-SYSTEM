@@ -1,0 +1,81 @@
+<div class="report-container">
+  <div class="report-header">
+    <div class="report-title-section">
+      <h2 class="report-title">Late Fee Collection Report</h2>
+      <p class="report-description">Track late fees collected from students</p>
+    </div>
+    <div class="report-actions">
+      <button class="btn btn-outline-primary" (click)="toggleFilters()">
+        <i class="fas fa-filter"></i> Filters
+      </button>
+      <button class="btn btn-primary" (click)="exportReport()">
+        <i class="fas fa-download"></i> Export
+      </button>
+    </div>
+  </div>
+
+  <div class="filter-section" [class.show]="showFilters">
+    <div class="filter-form">
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fromDate">From Date</label>
+            <input type="date" id="fromDate" formControlName="fromDate" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="toDate">To Date</label>
+            <input type="date" id="toDate" formControlName="toDate" class="form-control">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">Clear</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="report-content">
+    <div *ngIf="loading" class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <span>Loading report...</span>
+    </div>
+
+    <div *ngIf="!loading && !reportData" class="no-data">
+      <i class="fas fa-inbox"></i>
+      <p>No data available for the selected criteria</p>
+    </div>
+
+    <div *ngIf="!loading && reportData" class="summary-cards">
+      <div class="summary-card">
+        <div class="card-header">
+          <i class="fas fa-money-bill-wave"></i>
+          <h3>Total Late Fee Imposed</h3>
+        </div>
+        <div class="card-content">
+          <span class="amount">{{ reportData.totalLateFeeImposed | currency }}</span>
+        </div>
+      </div>
+      
+      <div class="summary-card">
+        <div class="card-header">
+          <i class="fas fa-check-circle"></i>
+          <h3>Total Late Fee Collected</h3>
+        </div>
+        <div class="card-content">
+          <span class="amount collected">{{ reportData.totalLateFeeCollected | currency }}</span>
+        </div>
+      </div>
+      
+      <div class="summary-card">
+        <div class="card-header">
+          <i class="fas fa-clock"></i>
+          <h3>Late Fee Pending</h3>
+        </div>
+        <div class="card-content">
+          <span class="amount pending">{{ reportData.lateFeePending | currency }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

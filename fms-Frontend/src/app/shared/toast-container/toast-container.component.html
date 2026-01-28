@@ -1,0 +1,22 @@
+<div class="fixed top-5 right-5 space-y-3 z-99999">
+  <div
+    *ngFor="let t of toast.toasts()"
+    class="px-4 py-3 rounded-xl shadow-lg animate-slideIn
+           text-white flex items-center gap-3
+           transition-all duration-300"
+    [ngClass]="{
+      'bg-green-600': t.type === 'success',
+      'bg-red-600': t.type === 'error',
+      'bg-blue-600': t.type === 'info'
+    }"
+  >
+    <i class="fas"
+       [ngClass]="{
+         'fa-check-circle': t.type === 'success',
+         'fa-times-circle': t.type === 'error',
+         'fa-info-circle': t.type === 'info'
+       }"></i>
+
+    <span>{{ t.message }}</span>
+  </div>
+</div>

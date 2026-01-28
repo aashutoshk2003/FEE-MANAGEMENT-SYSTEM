@@ -1,0 +1,49 @@
+/* Tailwind handles styling */
+/* Add these custom styles to enhance the UI */
+
+/* Smooth animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Apply animation to cards */
+.grid > div {
+  animation: fadeIn 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+.grid > div:nth-child(1) { animation-delay: 0.1s; }
+.grid > div:nth-child(2) { animation-delay: 0.2s; }
+.grid > div:nth-child(3) { animation-delay: 0.3s; }
+.grid > div:nth-child(4) { animation-delay: 0.4s; }
+.grid > div:nth-child(5) { animation-delay: 0.5s; }
+.grid > div:nth-child(6) { animation-delay: 0.6s; }
+
+/* Hover effects */
+.group:hover .fa-arrow-right {
+  transform: translateX(3px);
+  transition: transform 0.3s ease;
+}
+
+/* Better gradient backgrounds */
+.bg-gradient-to-br {
+  background-size: 200% 200%;
+  transition: background-position 0.5s ease;
+}
+
+.bg-gradient-to-br:hover {
+  background-position: 100% 100%;
+}
+
+/* Responsive improvements */
+@media (max-width: 640px) {
+  .grid > div {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Dark mode enhancements */
+.dark .bg-gradient-to-br {
+  background-image: linear-gradient(135deg, var(--tw-gradient-stops));
+}

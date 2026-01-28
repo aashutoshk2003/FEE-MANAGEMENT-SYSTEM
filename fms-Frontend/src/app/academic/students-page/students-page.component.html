@@ -1,0 +1,165 @@
+<div class="max-w-7xl mx-auto px-4 py-6">
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-xl bg-linear-to-r from-blue-500 to-indigo-500 flex items-center justify-center shadow-lg">
+        <i class="fas fa-graduation-cap text-white text-xl"></i>
+      </div>
+      <div>
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Students</h2>
+        <p class="text-gray-600 dark:text-gray-400 mt-1">Manage student information and records</p>
+      </div>
+    </div>
+    <button 
+      (click)="openCreateForm()"
+      class="px-6 py-3 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 
+             text-white rounded-xl hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0
+             transition-all duration-300 font-semibold shadow-lg flex items-center gap-2">
+      <i class="fas fa-user-plus"></i>
+      <span>Add Student</span>
+    </button>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="mb-6">
+    <div class="relative max-w-md">
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <i class="fas fa-search text-gray-400"></i>
+      </div>
+      <input 
+        [(ngModel)]="searchQuery"
+        type="text"
+        placeholder="Search students by name, ID, guardian..."
+        class="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+               text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+               focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+               transition-all duration-200">
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="flex flex-col items-center gap-4">
+      <div class="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+      <p class="text-gray-600 dark:text-gray-400 font-medium">Loading students...</p>
+    </div>
+  </div>
+
+  <!-- Students List -->
+  <div *ngIf="!loading" class="space-y-4">
+    <div *ngIf="filteredStudents.length === 0" class="text-center py-12">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+        <i class="fas fa-user-graduate text-gray-400 text-3xl"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+        {{searchQuery ? 'No Students Found' : 'No Students Yet'}}
+      </h3>
+      <p class="text-gray-600 dark:text-gray-400 mb-6">
+        {{searchQuery ? 'Try adjusting your search criteria' : 'Get started by adding your first student'}}
+      </p>
+      <button 
+        *ngIf="!searchQuery"
+        (click)="openCreateForm()"
+        class="px-6 py-3 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 
+               text-white rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 active:translate-y-0
+               transition-all duration-300 font-semibold inline-flex items-center gap-2">
+        <i class="fas fa-user-plus"></i>
+        <span>Add First Student</span>
+      </button>
+    </div>
+
+    <div *ngIf="filteredStudents.length > 0" class="grid gap-4">
+      <!-- Student Cards -->
+      <div 
+        *ngFor="let student of filteredStudents" 
+        class="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 p-6 border border-gray-200 dark:border-gray-700">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <!-- Student Info -->
+          <div class="flex items-start gap-4">
+            <!-- Avatar -->
+            <div class="w-16 h-16 rounded-full bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-md">
+              {{student.firstName.charAt(0)}}{{student.lastName.charAt(0)}}
+            </div>
+            
+            <!-- Details -->
+            <div class="flex-1">
+              <div class="flex items-center gap-3 mb-2">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                  {{student.firstName}} {{student.lastName}}
+                </h3>
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium {{getStatusBadgeClass(student)}}">
+                  <i class="fas fa-circle text-xs"></i>
+                  {{student.status}}
+                </span>
+                <i [class]="getGenderIcon(student.gender)" class="text-sm"></i>
+              </div>
+              
+              <div class="space-y-1 text-sm">
+                <div class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                  <i class="fas fa-id-card w-4"></i>
+                  <span>{{student.studentId}}</span>
+                </div>
+                <div class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                  <i class="fas fa-birthday-cake w-4"></i>
+                  <span>{{formatDate(student.dateOfBirth)}} ({{calculateAge(student.dateOfBirth)}} years)</span>
+                </div>
+                <div class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                  <i class="fas fa-user-shield w-4"></i>
+                  <span>{{student.guardianName}}</span>
+                </div>
+                <div class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                  <i class="fas fa-phone w-4"></i>
+                  <span>{{student.guardianPhone}}</span>
+                </div>
+                <div class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                  <i class="fas fa-envelope w-4"></i>
+                  <span>{{student.guardianEmail}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex items-center gap-2">
+            <button 
+              (click)="startEdit(student)"
+              class="p-2 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/20 rounded-lg transition-colors duration-200"
+              title="Edit Student">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button 
+              (click)="openDeleteModal(student)"
+              class="p-2 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 rounded-lg transition-colors duration-200"
+              title="Delete Student">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Form Modal -->
+  <app-student-form-modal
+    [isOpen]="showStudentFormModal"
+    [isEditMode]="isEditMode"
+    [formData]="formData"
+    [isLoading]="false"
+    (close)="closeFormModal()"
+    (save)="onFormSubmit($event)">
+  </app-student-form-modal>
+
+  <!-- Delete Confirmation Modal -->
+  <app-confirmation-modal
+    [isOpen]="showDeleteModal"
+    [title]="'Delete Student'"
+    [message]="'Are you sure you want to delete ' + (studentToDelete?.firstName + ' ' + studentToDelete?.lastName) + '? This action cannot be undone.'"
+    [confirmText]="'Delete Student'"
+    [cancelText]="'Cancel'"
+    [confirmButtonType]="'danger'"
+    [iconType]="'danger'"
+    [isLoading]="deleteModalLoading"
+    (confirm)="confirmDeleteStudent()"
+    (cancel)="closeDeleteModal()">
+  </app-confirmation-modal>
+</div>

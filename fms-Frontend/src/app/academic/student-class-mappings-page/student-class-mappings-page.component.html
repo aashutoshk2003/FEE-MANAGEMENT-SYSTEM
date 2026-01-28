@@ -1,0 +1,206 @@
+<div class="p-6">
+  <!-- Header -->
+  <div class="mb-6">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Student-Class Mappings</h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-1">Manage student assignments to classes and academic years</p>
+      </div>
+      <button
+        (click)="openCreateForm()"
+        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+      >
+        <i class="fas fa-plus"></i>
+        Map Student to Class
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+  </div>
+
+  <!-- Mappings Table -->
+  <div *ngIf="!loading" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50 dark:bg-gray-700">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              Student
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              Class
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              Academic Year
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              Status
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              Assigned At
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+          <tr *ngFor="let mapping of allMappings" class="hover:bg-gray-50 dark:hover:bg-gray-700">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center">
+                <div class="shrink-0 h-10 w-10">
+                  <div class="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
+                    <span class="text-sm font-medium text-blue-600 dark:text-blue-300">
+                      {{ getStudentInitials(mapping) }}
+                    </span>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    {{ getStudentName(mapping) }}
+                  </div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ getStudentStudentId(mapping) }}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900 dark:text-white">
+                {{ getClassName(mapping) }}
+              </div>
+              <div class="text-sm text-gray-500 dark:text-gray-400">
+                Strength: {{ getClassCurrentStrength(mapping) }} / {{ getClassCapacity(mapping) }}
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900 dark:text-white">
+                {{ getAcademicYearName(mapping) }}
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span [class]="getStatusBadgeClass(mapping.isActive)" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full">
+                {{ mapping.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+              {{ formatDate(mapping.assignedAt) }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <button
+                (click)="syncClassStrength(mapping.classId)"
+                class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 mr-3"
+                title="Sync Class Strength"
+              >
+                <i class="fas fa-sync-alt"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="allMappings.length === 0" class="text-center py-12">
+      <div class="text-gray-400 dark:text-gray-500 mb-4">
+        <i class="fas fa-users-cog text-4xl"></i>
+      </div>
+      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No mappings found</h3>
+      <p class="text-gray-500 dark:text-gray-400">
+        Get started by mapping a student to a class
+      </p>
+    </div>
+  </div>
+
+  <!-- Create Mapping Modal -->
+  <div *ngIf="showCreateForm" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-lg bg-white dark:bg-gray-800">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white">Map Student to Class</h3>
+        <button
+          (click)="closeCreateForm()"
+          class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form (ngSubmit)="createMapping()">
+        <!-- Student Selection -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Student *
+          </label>
+          <select
+            [(ngModel)]="formData.studentId"
+            name="studentId"
+            required
+            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+          >
+            <option value="">Select a student</option>
+            <option *ngFor="let student of activeStudents" [value]="student.id">
+              {{ student.firstName }} {{ student.lastName }} ({{ student.studentId }})
+            </option>
+          </select>
+        </div>
+
+        <!-- Class Selection -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Class *
+          </label>
+          <select
+            [(ngModel)]="formData.classId"
+            name="classId"
+            required
+            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+          >
+            <option value="">Select a class</option>
+            <option *ngFor="let cls of activeClasses" [value]="cls.id">
+              {{ cls.name }} ({{ cls.currentStrength }}/{{ cls.capacity }} students)
+            </option>
+          </select>
+        </div>
+
+        <!-- Academic Year Selection -->
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Academic Year *
+          </label>
+          <select
+            [(ngModel)]="formData.academicYearId"
+            name="academicYearId"
+            required
+            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+          >
+            <option value="">Select an academic year</option>
+            <option *ngFor="let year of activeAcademicYears" [value]="year.id">
+              {{ year.name }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-end gap-3">
+          <button
+            type="button"
+            (click)="closeCreateForm()"
+            class="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+          >
+            Create Mapping
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

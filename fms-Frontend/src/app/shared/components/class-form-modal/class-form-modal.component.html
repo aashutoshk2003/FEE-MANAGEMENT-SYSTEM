@@ -1,0 +1,130 @@
+<div 
+  *ngIf="isOpen"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-9999 p-4 modal-backdrop"
+  (click)="onBackdropClick($event)"
+>
+  <!-- Modal Content -->
+  <div 
+    class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg transform transition-all duration-300 modal-content"
+    [class]="isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header -->
+    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-linear-to-r from-green-500 to-emerald-500 flex items-center justify-center">
+          <i class="fas fa-{{isEditMode ? 'edit' : 'plus'}} text-white text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">
+            {{isEditMode ? 'Edit Class' : 'Create New Class'}}
+          </h3>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+            {{isEditMode ? 'Update class information' : 'Add a new class to the system'}}
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Body -->
+    <div class="p-6">
+      <div class="space-y-6">
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-font text-blue-500"></i>
+            Class Name <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-chalkboard text-gray-400"></i>
+            </div>
+            <input 
+              [(ngModel)]="formData.name"
+              placeholder="e.g., Class 10A"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200">
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-calendar text-blue-500"></i>
+            Academic Year <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-graduation-cap text-gray-400"></i>
+            </div>
+            <select 
+              [(ngModel)]="formData.academicYearId"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200 appearance-none">
+              <option value="">Select Academic Year</option>
+              <option *ngFor="let year of academicYears" [value]="year.id">
+                {{year.name}}
+              </option>
+            </select>
+            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+              <i class="fas fa-chevron-down text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-gray-800 dark:text-gray-300 items-center gap-2">
+            <i class="fas fa-users text-blue-500"></i>
+            Capacity <span class="text-red-500 ml-1">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-hashtag text-gray-400"></i>
+            </div>
+            <input 
+              type="number"
+              [(ngModel)]="formData.capacity"
+              placeholder="e.g., 40"
+              min="1"
+              class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl 
+                     text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400
+                     focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                     transition-all duration-200">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900/50 rounded-b-2xl flex flex-col sm:flex-row justify-end gap-3">
+      <button
+        type="button"
+        (click)="onClose()"
+        [disabled]="isLoading"
+        class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 
+               text-gray-800 dark:text-gray-200 rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 active:translate-y-0
+               transition-all duration-300 font-semibold flex items-center justify-center gap-2
+               disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none"
+      >
+        <i class="fas fa-times"></i>
+        <span>Cancel</span>
+      </button>
+      <button
+        type="button"
+        (click)="onSave()"
+        [disabled]="isLoading"
+        class="px-6 py-3 bg-linear-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 
+               text-white rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 active:translate-y-0
+               transition-all duration-300 font-semibold flex items-center justify-center gap-2
+               disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none
+               focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+      >
+        <i *ngIf="isLoading" class="fas fa-spinner fa-spin"></i>
+        <i *ngIf="!isLoading" class="fas fa-{{isEditMode ? 'save' : 'plus'}}"></i>
+        <span>{{isEditMode ? 'Update Class' : 'Create Class'}}</span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,269 @@
+<div class="p-6">
+  <!-- Header -->
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Payments</h1>
+    <p class="text-gray-600 dark:text-gray-400">Manage and view all payment records</p>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Search -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Search</label>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          placeholder="Search by student ID, transaction ID..."
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+        />
+      </div>
+
+      <!-- Payment Mode Filter -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Payment Mode</label>
+        <select
+          [(ngModel)]="selectedPaymentMode"
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+        >
+          <option value="">All Modes</option>
+          <option *ngFor="let mode of paymentModes" [value]="mode">
+            {{ getPaymentModeDisplay(mode) }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Student ID Filter -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Student ID</label>
+        <input
+          type="text"
+          [(ngModel)]="selectedStudentId"
+          placeholder="Enter student ID"
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+        />
+      </div>
+
+      <!-- Date Range Filter -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Date Range</label>
+        <div class="flex gap-2">
+          <input
+            type="date"
+            [(ngModel)]="startDate"
+            class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+          />
+          <input
+            type="date"
+            [(ngModel)]="endDate"
+            class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Actions -->
+    <div class="flex gap-3 mt-4">
+      <button
+        (click)="applyFilters()"
+        class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+      >
+        <i class="fas fa-filter mr-2"></i>Apply Filters
+      </button>
+      <button
+        (click)="clearFilters()"
+        class="px-4 py-2 bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+      >
+        <i class="fas fa-times mr-2"></i>Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+  </div>
+
+  <!-- Payments Table -->
+  <div *ngIf="!loading" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <!-- Table Header -->
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+          Payment Records ({{ totalItems }})
+        </h2>
+        <!-- Items per page -->
+        <div class="flex items-center gap-2">
+          <label class="text-sm text-gray-600 dark:text-gray-400">Show:</label>
+          <select
+            [(ngModel)]="itemsPerPage"
+            (change)="onItemsPerPageChange()"
+            class="px-2 py-1 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white text-sm"
+          >
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50 dark:bg-gray-700">
+          <tr>
+            <th class="px-6 py-3 text-left">
+              <button
+                (click)="onSortChange('studentId')"
+                class="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-300"
+              >
+                Student ID
+                <i [class]="getSortIcon('studentId')"></i>
+              </button>
+            </th>
+            <th class="px-6 py-3 text-left">
+              <button
+                (click)="onSortChange('emiScheduleId')"
+                class="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-300"
+              >
+                EMI Schedule
+                <i [class]="getSortIcon('emiScheduleId')"></i>
+              </button>
+            </th>
+            <th class="px-6 py-3 text-left">
+              <button
+                (click)="onSortChange('amountPaid')"
+                class="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-300"
+              >
+                Amount
+                <i [class]="getSortIcon('amountPaid')"></i>
+              </button>
+            </th>
+            <th class="px-6 py-3 text-left">
+              <button
+                (click)="onSortChange('paymentMode')"
+                class="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-300"
+              >
+                Mode
+                <i [class]="getSortIcon('paymentMode')"></i>
+              </button>
+            </th>
+            <th class="px-6 py-3 text-left">
+              <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                Transaction ID
+              </span>
+            </th>
+            <th class="px-6 py-3 text-left">
+              <button
+                (click)="onSortChange('paymentDate')"
+                class="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-300"
+              >
+                Payment Date
+                <i [class]="getSortIcon('paymentDate')"></i>
+              </button>
+            </th>
+            <th class="px-6 py-3 text-left">
+              <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                Actions
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+          <tr *ngFor="let payment of filteredPayments; trackBy: trackByPayment" class="hover:bg-gray-50 dark:hover:bg-gray-700">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm font-medium text-gray-900 dark:text-white">
+                {{ payment.studentId }}
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-600 dark:text-gray-400">
+                {{ payment.emiScheduleId }}
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm font-medium text-gray-900 dark:text-white">
+                {{ formatCurrency(payment.amountPaid) }}
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                <i [class]="getPaymentModeIcon(payment.paymentMode)"></i>
+                <span class="text-sm text-gray-600 dark:text-gray-400">
+                  {{ getPaymentModeDisplay(payment.paymentMode) }}
+                </span>
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-600 dark:text-gray-400">
+                {{ payment.transactionId || '-' }}
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-600 dark:text-gray-400">
+                {{ formatDate(payment.paymentDate) }}
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <button
+                (click)="downloadDirectFile(payment.id)"
+                class="inline-flex items-center gap-2 px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              >
+                <i class="fas fa-download"></i>
+                Download Receipt
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredPayments.length === 0" class="text-center py-12">
+      <i class="fas fa-receipt text-4xl text-gray-300 dark:text-gray-600 mb-4"></i>
+      <p class="text-gray-500 dark:text-gray-400">No payments found</p>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div *ngIf="!loading && totalPages > 1" class="mt-6 flex items-center justify-between">
+    <div class="text-sm text-gray-700 dark:text-gray-300">
+      Showing {{ ((currentPage - 1) * itemsPerPage) + 1 }} to 
+      {{ getMaxItemNumber() }} of 
+      {{ totalItems }} results
+    </div>
+    
+    <div class="flex items-center gap-2">
+      <!-- Previous Button -->
+      <button
+        (click)="onPageChange(currentPage - 1)"
+        [disabled]="currentPage === 1"
+        class="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:text-white"
+      >
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      
+      <!-- Page Numbers -->
+      <button
+        *ngFor="let page of getPaginationPages()"
+        (click)="onPageChange(page)"
+        [class]="currentPage === page 
+          ? 'px-3 py-1 text-sm bg-indigo-600 text-white rounded-lg' 
+          : 'px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 dark:text-white'"
+      >
+        {{ page }}
+      </button>
+      
+      <!-- Next Button -->
+      <button
+        (click)="onPageChange(currentPage + 1)"
+        [disabled]="currentPage === totalPages"
+        class="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:text-white"
+      >
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>

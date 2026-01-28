@@ -1,0 +1,78 @@
+/* Classes Page Component Styles */
+
+/* Base styles inherit from global styles */
+
+/* Custom animations for class cards */
+.group:hover .group-hover\/edit\:scale-110 {
+  transform: scale(1.1);
+}
+
+.group:hover .group-hover\/delete\:scale-110 {
+  transform: scale(1.1);
+}
+
+/* Capacity percentage colors */
+.text-red-600 {
+  color: #dc2626;
+}
+
+.dark .text-red-400 {
+  color: #f87171;
+}
+
+.text-yellow-600 {
+  color: #ca8a04;
+}
+
+.dark .text-yellow-400 {
+  color: #facc15;
+}
+
+.text-green-600 {
+  color: #16a34a;
+}
+
+.dark .text-green-400 {
+  color: #4ade80;
+}
+
+/* Loading spinner animation */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Custom transitions for form inputs */
+.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+/* Hover effects for buttons */
+.transform {
+  transform: translate3d(0, 0, 0);
+}
+
+.hover\:shadow-xl:hover {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Responsive grid adjustments */
+@media (max-width: 768px) {
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  
+  .md\:grid-cols-3 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+}
